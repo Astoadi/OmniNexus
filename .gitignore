@@ -1,0 +1,8 @@
+#js conversion folder
+backend/dist/
+#node modules
+backend/node_modules/
+#drizzle migrations
+backend/drizzle/
+#secrets
+backend/.env
