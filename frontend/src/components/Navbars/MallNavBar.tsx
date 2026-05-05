@@ -6,6 +6,7 @@ import {
   User,
   X,
   Loader2,
+  GitPullRequest,
 } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -49,6 +50,11 @@ const MallNavBar: React.FC = () => {
       name: "Create Mall",
       path: "/mall/create",
       icon: <CirclePlus size={18} />,
+    },
+    {
+      name: "Shop Requests",
+      path: "/mall/pendingRequest",
+      icon: <GitPullRequest />,
     },
   ];
 

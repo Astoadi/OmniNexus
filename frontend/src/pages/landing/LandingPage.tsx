@@ -1,236 +1,178 @@
-import { BarChart3, Box, ChevronRight, MapPin, Shield } from "lucide-react";
-import { Suspense, lazy, useEffect, useRef } from "react";
+import { ArrowRight, BarChart3, Box, MapPin, Shield } from "lucide-react";
+import { Suspense, lazy } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
-// Keeping your Navbar logic safe
-const LandingNavBar = lazy(
-  () => import("../../components/Navbars/LandingPageNavbar"),
-);
+const LandingNavBar = lazy(() => import("../../components/Navbars/LandingPageNavbar"));
 
 const LandingPage = () => {
   const { logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  const PROBLEM_STATEMENT =
-    "The 'Mall Fatigue' is real: shoppers face inventory uncertainty, navigation exhaustion, and a disconnected digital-to-physical journey. Omni Nexus bridges this gap, transforming static physical stores into dynamic, data-driven digital atriums.";
 
   const FEATURES = [
     {
       title: "Real-Time Atrium",
-      desc: "Live inventory syncing between physical shelves and digital storefronts using our Drizzle-backed asset pipeline.",
-      icon: <Box className="text-[#00d4ff]" />,
-      color: "border-[#00d4ff]/20",
+      desc: "Live inventory syncing between physical shelves and digital storefronts via Drizzle.",
+      icon: <Box className="text-indigo-600" />,
+      bg: "bg-indigo-50",
     },
     {
       title: "Neural Navigation",
-      desc: "Intelligent pathfinding that guides users through the physical mall based on their digital wishlists.",
-      icon: <MapPin className="text-[#f5c842]" />,
-      color: "border-[#f5c842]/20",
+      desc: "Intelligent pathfinding that guides users through malls based on digital wishlists.",
+      icon: <MapPin className="text-violet-600" />,
+      bg: "bg-violet-50",
     },
     {
       title: "Merchant Intelligence",
-      desc: "Phygital analytics for store owners, tracking digital 'window shopping' vs. physical foot traffic.",
-      icon: <BarChart3 className="text-[#39ff14]" />,
-      color: "border-[#39ff14]/20",
+      desc: "Phygital analytics tracking digital 'window shopping' vs. physical foot traffic.",
+      icon: <BarChart3 className="text-fuchsia-600" />,
+      bg: "bg-fuchsia-50",
     },
     {
       title: "Identity Protocol",
-      desc: "Multi-tenant JWT authentication securing the boundary between Mall Admins and individual Retailers.",
-      icon: <Shield className="text-[#ff2d78]" />,
-      color: "border-[#ff2d78]/20",
+      desc: "Multi-tenant JWT authentication securing Mall Admins and Retailers.",
+      icon: <Shield className="text-blue-600" />,
+      bg: "bg-blue-50",
     },
   ];
 
-  // --- 2. ENGINE (Cursor & Animation) ---
-  //const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (cursorRef.current && ringRef.current) {
-        cursorRef.current.style.left = `${e.clientX}px`;
-        cursorRef.current.style.top = `${e.clientY}px`;
-        setTimeout(() => {
-          if (ringRef.current) {
-            ringRef.current.style.left = `${e.clientX}px`;
-            ringRef.current.style.top = `${e.clientY}px`;
-          }
-        }, 50); // Slightly snappier follow
-      }
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
   return (
-    <div className="bg-[#030308] text-[#eef2ff] font-['Rajdhani'] cursor-none overflow-x-hidden selection:bg-[#f5c842] selection:text-black">
-      {/* Custom Cursor */}
-      <div
-        ref={cursorRef}
-        className="fixed w-2 h-2 bg-[#f5c842] rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2"
-      />
-      <div
-        ref={ringRef}
-        className="fixed w-10 h-10 border border-[#f5c842]/30 rounded-full pointer-events-none z-[9998] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-out"
-      />
-
-      {/* Navbar Injection */}
-      <Suspense fallback={<div className="h-20 bg-black/50 animate-pulse" />}>
+    <div className="bg-white text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900">
+      <Suspense fallback={<div className="h-20 bg-white border-b border-gray-100 animate-pulse" />}>
         <LandingNavBar isLoggedIn={isAuthenticated} onLogout={logout} />
       </Suspense>
 
-      {/* --- HERO SECTION: CINEMATIC ASYMMETRY --- */}
-      <section className="relative min-h-screen flex items-center px-6 lg:px-24">
-        {/* Abstract Background Elements */}
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-[#f5c842]/[0.02] -skew-x-12 transform origin-top" />
-        <div className="absolute top-1/4 left-10 w-64 h-64 bg-[#00d4ff]/10 rounded-full blur-[120px]" />
+      {/* --- HERO SECTION: MODERN ELEGANCE --- */}
+      <section className="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        {/* Soft Background Gradients */}
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-100/50 rounded-full blur-[120px] -mr-48 -mt-48" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-violet-100/50 rounded-full blur-[100px] -ml-24 -mb-24" />
 
-        <div className="relative z-10 w-full grid lg:grid-cols-2 gap-12 items-center">
-          <div className="text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 mb-6">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#39ff14] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#39ff14]"></span>
-              </span>
-              <span className="text-[10px] tracking-[0.3em] font-bold uppercase opacity-70">
-                Protocol v2.0 Active
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 w-full grid lg:grid-cols-2 gap-16 items-center relative z-10">
+          <div>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 mb-8">
+              <span className="flex h-2 w-2 rounded-full bg-indigo-600 animate-pulse" />
+              <span className="text-xs font-bold text-indigo-600 uppercase tracking-widest">
+                The Future of Retail is Phygital
               </span>
             </div>
 
-            <h1 className="font-['Orbitron'] text-6xl md:text-8xl font-black leading-tight mb-8">
-              OMNI
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f5c842] to-white">
-                NEXUS
+            <h1 className="text-6xl lg:text-8xl font-black text-slate-900 leading-[1.1] mb-8 tracking-tight">
+              Bridging the <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">
+                Nexus Gap.
               </span>
             </h1>
 
-            <p className="max-w-md text-lg text-[#7a80aa] mb-10 leading-relaxed border-l-2 border-[#f5c842] pl-6">
-              {PROBLEM_STATEMENT}
+            <p className="max-w-md text-lg text-slate-500 mb-10 leading-relaxed font-medium">
+              Transforming static physical malls into dynamic, data-driven digital atriums. 
+              Real-time inventory, neural navigation, and merchant intelligence in one protocol.
             </p>
 
-            <div className="flex flex-wrap gap-6">
-              <button className="group relative px-8 py-4 bg-white text-black font-['Orbitron'] font-bold text-xs tracking-widest overflow-hidden transition-all">
-                <Link to={"/auth"}>
-                  <span className="relative z-10">ENTER THE ATRIUM</span>
-                </Link>
-                <div className="absolute inset-0 bg-[#f5c842] translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-              </button>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                to="/auth"
+                className="px-10 py-5 bg-slate-900 text-white rounded-3xl font-bold text-sm flex items-center gap-3 hover:bg-indigo-600 transition-all hover:shadow-2xl hover:shadow-indigo-200 active:scale-95"
+              >
+                Enter the Atrium <ArrowRight size={18} />
+              </Link>
               <button
                 onClick={() => navigate("/malls")}
-                className="flex items-center gap-3 px-8 py-4 border border-white/10 hover:bg-white/5 transition-all font-['Orbitron'] text-xs tracking-widest font-bold"
+                className="px-10 py-5 bg-white border border-slate-200 text-slate-900 rounded-3xl font-bold text-sm hover:border-indigo-600 hover:text-indigo-600 transition-all active:scale-95"
               >
-                VIEW ARCHITECTURE{" "}
-                <ChevronRight size={14} className="text-[#f5c842]" />
+                Explore Malls
               </button>
             </div>
           </div>
 
-          {/* Decorative Technical Graphic */}
-          <div className="hidden lg:block relative group">
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#f5c842]/20 to-transparent rounded-full blur-3xl opacity-20 group-hover:opacity-40 transition-opacity" />
-            <div className="relative border border-white/5 bg-white/[0.01] backdrop-blur-3xl p-12 rounded-[40px] rotate-3 hover:rotate-0 transition-transform duration-700">
+          {/* Abstract Hero Visual */}
+          <div className="hidden lg:block relative">
+            <div className="relative z-10 bg-white/40 backdrop-blur-xl border border-white/50 p-8 rounded-[3rem] shadow-2xl">
               <div className="grid grid-cols-2 gap-4">
-                {[1, 2, 3, 4].map((i) => (
-                  <div
-                    key={i}
-                    className={`h-32 rounded-2xl border border-white/10 ${i === 2 ? "bg-[#f5c842]/10" : "bg-transparent"}`}
-                  />
-                ))}
-              </div>
-              <div className="mt-4 h-2 w-full bg-white/5 rounded-full overflow-hidden">
-                <div className="h-full w-2/3 bg-[#f5c842] animate-[loading_3s_infinite]" />
+                <div className="h-48 bg-indigo-100 rounded-[2rem] animate-pulse" />
+                <div className="h-48 bg-slate-50 rounded-[2rem] border border-slate-100 flex items-center justify-center">
+                  <Box size={40} className="text-slate-300" />
+                </div>
+                <div className="h-48 bg-violet-50 rounded-[2rem] border border-violet-100" />
+                <div className="h-48 bg-indigo-600 rounded-[2rem] shadow-xl shadow-indigo-200 flex flex-col justify-end p-6">
+                    <div className="h-2 w-12 bg-white/30 rounded-full mb-2" />
+                    <div className="h-2 w-full bg-white rounded-full" />
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* --- FEATURES: THE "GLASS TERMINAL" LOOK --- */}
-      <section className="py-32 px-6 lg:px-24 bg-[#05050f]">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
-          <div>
-            <h2 className="font-['Orbitron'] text-4xl font-bold mb-4 uppercase">
+      {/* --- FEATURES: MINIMALIST CARDS --- */}
+      <section className="py-32 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="mb-20 text-center max-w-2xl mx-auto">
+            <h2 className="text-4xl font-black text-slate-900 mb-6 tracking-tight">
               System Capabilities
             </h2>
-            <p className="text-[#7a80aa] max-w-sm">
-              Synchronizing the physical retail logic with high-performance
-              digital services.
+            <p className="text-slate-500 font-medium leading-relaxed">
+              Synchronizing physical retail logic with high-performance digital infrastructure for the modern mall owner.
             </p>
           </div>
-          <div className="h-[1px] flex-grow bg-gradient-to-r from-transparent via-white/10 to-transparent mx-12 hidden md:block" />
-          <div className="text-right">
-            <span className="text-6xl font-black opacity-5 font-['Orbitron']">
-              01 // 04
-            </span>
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
-          {FEATURES.map((feat, i) => (
-            <div
-              key={i}
-              className={`group p-12 border ${feat.color} hover:bg-white/[0.02] transition-all duration-500 flex flex-col justify-between min-h-[300px]`}
-            >
-              <div className="mb-8 p-4 w-fit bg-white/5 rounded-lg group-hover:scale-110 transition-transform duration-500">
-                {feat.icon}
-              </div>
-              <div>
-                <h3 className="font-['Orbitron'] text-xl font-bold mb-4 tracking-tighter group-hover:text-[#f5c842] transition-colors">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {FEATURES.map((feat, i) => (
+              <div
+                key={i}
+                className="bg-white p-10 rounded-[2.5rem] border border-slate-100 hover:border-indigo-600 transition-all group hover:shadow-xl hover:shadow-indigo-100/50"
+              >
+                <div className={`mb-8 p-4 w-fit ${feat.bg} rounded-2xl group-hover:scale-110 transition-transform`}>
+                  {feat.icon}
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 mb-4 tracking-tight">
                   {feat.title}
                 </h3>
-                <p className="text-[#7a80aa] leading-relaxed text-sm">
+                <p className="text-slate-500 text-sm leading-relaxed font-medium">
                   {feat.desc}
                 </p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* --- CALL TO ACTION: MINIMALIST --- */}
-      <section className="py-40 text-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-[#f5c842]/5 blur-[120px] rounded-full scale-150" />
-        <h2 className="relative z-10 font-['Orbitron'] text-4xl md:text-6xl font-bold mb-12 tracking-tight">
-          READY TO GO <span className="italic">PHYGITAL?</span>
-        </h2>
-        <button className="relative z-10 px-16 py-6 bg-transparent border-2 border-white hover:bg-white hover:text-black transition-all font-['Orbitron'] font-black tracking-[0.5em] text-sm">
-          DEPLOY NODE
-        </button>
+      {/* --- CALL TO ACTION --- */}
+      <section className="py-40 relative px-6">
+        <div className="max-w-5xl mx-auto bg-slate-900 rounded-[4rem] p-12 lg:p-24 text-center relative overflow-hidden shadow-2xl">
+          {/* Decorative Gradient */}
+          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-indigo-500/20 to-transparent pointer-events-none" />
+          
+          <h2 className="relative z-10 text-4xl lg:text-6xl font-black text-white mb-12 tracking-tight">
+            Ready to deploy your <br />
+            <span className="italic font-light">Phygital Node?</span>
+          </h2>
+          <button className="relative z-10 px-12 py-6 bg-indigo-600 text-white rounded-3xl font-black tracking-widest text-xs hover:bg-white hover:text-indigo-600 transition-all shadow-xl shadow-indigo-900/20 active:scale-95">
+            START INTEGRATION NOW
+          </button>
+        </div>
       </section>
 
-      <footer className="border-t border-white/5 py-20 px-6 lg:px-24 flex flex-col md:flex-row justify-between items-center gap-8">
-        <div className="flex flex-col items-center md:items-start">
-          <span className="font-['Orbitron'] text-[#f5c842] font-black tracking-[0.4em] text-lg">
-            OMNI NEXUS
-          </span>
-          <p className="text-[10px] text-[#7a80aa] mt-2 uppercase tracking-[0.2em]">
-            Universal Retail Infrastructure Protocol
+      <footer className="border-t border-slate-100 py-20 px-6 lg:px-8 bg-white">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
+          <div className="flex flex-col items-center md:items-start">
+            <span className="text-xl font-black text-slate-900 tracking-tighter">
+              OMNI<span className="text-indigo-600">NEXUS</span>
+            </span>
+            <p className="text-xs text-slate-400 mt-3 font-bold uppercase tracking-[0.2em]">
+              Universal Retail Infrastructure
+            </p>
+          </div>
+          <div className="flex gap-8 text-xs font-bold tracking-widest text-slate-500 uppercase">
+            <a href="#" className="hover:text-indigo-600 transition-colors">Docs</a>
+            <a href="#" className="hover:text-indigo-600 transition-colors">Portal</a>
+            <a href="#" className="hover:text-indigo-600 transition-colors">Status</a>
+          </div>
+          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+            © 2026 A-QUAD Industries
           </p>
         </div>
-        <div className="flex gap-12 text-[10px] font-bold tracking-widest text-[#7a80aa] uppercase">
-          <a href="#" className="hover:text-white transition-colors">
-            Documentation
-          </a>
-          <a href="#" className="hover:text-white transition-colors">
-            Merchant Portal
-          </a>
-          <a href="#" className="hover:text-white transition-colors">
-            Terminal Status
-          </a>
-        </div>
-        <p className="text-[10px] text-[#7a80aa] opacity-40 uppercase tracking-widest">
-          © 2026 A-QUAD Industries
-        </p>
       </footer>
-
-      <style>{`
-        @keyframes loading {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(200%); }
-        }
-      `}</style>
     </div>
   );
 };

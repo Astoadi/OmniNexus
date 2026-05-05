@@ -3,6 +3,11 @@ import type { InventoryStat, PurchaseIntent } from "../../types/InventoryStat";
 import type { Shop } from "../../types/Shop";
 import { appSlice } from "../apiSlice";
 
+interface GetShopsResponse {
+  data: Shop[]; // This matches your 'result' in the controller
+  nextCursor: string | null;
+}
+
 export const shopApi = appSlice.injectEndpoints({
   endpoints: (builder) => ({
     allUserShops: builder.query<ApiResponse<Shop[]>, string | undefined>({
@@ -157,10 +162,60 @@ export const shopApi = appSlice.injectEndpoints({
       providesTags: ["Cart", "Product"],
     }),
     //accepting or rejecting the shop request
+    getMallShopsByStatus: builder.query<
+      GetShopsResponse,
+      { mallId: string; status: string; cursor?: string }
+    >({
+      query: ({ mallId, status, cursor }) => ({
+        url: `/shop/shops/${mallId}`,
+        params: { status, cursor },
+      }),
+      // FIX: Only use mallId and status for the cache key.
+      // Exclude 'cursor' so that 'Load More' updates the SAME cache entry.
+      serializeQueryArgs: ({ queryArgs }) => {
+        const { mallId, status } = queryArgs;
+        return { mallId, status };
+      },
+      // Merge logic to append new data
+      merge: (currentCache, newItems, { arg }) => {
+        // If no cursor is present, it's a fresh fetch/refetch (e.g., page 1)
+        if (!arg.cursor) {
+          return newItems;
+        }
+
+        return {
+          ...currentCache,
+          // Append only if the data isn't already there (prevents duplicates)
+          data: [...currentCache.data, ...newItems.data],
+          nextCursor: newItems.nextCursor,
+        };
+      },
+      // Refetch when the specific mall or status changes
+      forceRefetch: ({ currentArg, previousArg }) => currentArg !== previousArg,
+      providesTags: ["ManagedShops"],
+    }),
+
+    // Accept or Reject Request
+    updateShopStatus: builder.mutation<
+      ApiResponse<{
+        shopName: string;
+        shopStatus: "pending" | "approved" | "rejected";
+      }>,
+      { mallId: string; shopId: string; newStatus: string }
+    >({
+      query: ({ mallId, shopId, newStatus }) => ({
+        url: `/shop/changeShopStatus/${mallId}/${shopId}/${newStatus}`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["ManagedShops"],
+    }),
   }),
 });
 
 export const {
+  useGetMallShopsByStatusQuery,
+  useGettingPendingRequestInMallQuery,
+  useUpdateShopStatusMutation,
   useGetPurchaseIntentQuery,
   useGetOwnerAnalyticsQuery,
   useSearchShopQuery,

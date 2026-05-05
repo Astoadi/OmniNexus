@@ -1,6 +1,8 @@
 import { lazy } from "react";
 import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import MyCartPage from "./pages/Cart/myCart";
+import MallManagementPage from "./pages/Mall/MallManagementPage";
+import MyOrdersPage from "./pages/Order/MyOrders";
 const CreateMallPage = lazy(() => import("./pages/Mall/CreateMall"));
 const CustomerShopPage = lazy(() => import("./pages/Shop/CustomerShopPage"));
 const MallLayout = lazy(() => import("./layout/MallOwnerLayout/MallLayout"));
@@ -40,6 +42,7 @@ function App() {
             <Route path="/malls" element={<AllMalls />} />
             <Route path="/customer/:shopId" element={<CustomerShopPage />} />
             <Route path="/myCart" element={<MyCartPage />} />
+            <Route path="/my-orders" element={<MyOrdersPage />} />
           </Route>
 
           {/* Shop Owner routes */}
@@ -61,6 +64,7 @@ function App() {
               <Route path="/mall/dashboard" element={<MallDashboard />} />
               <Route path="/mall/myMalls" element={<MyMalls />} />
               <Route path="/mall/create" element={<CreateMallPage />} />
+              <Route path="/mall/pendingRequest/:mallId" element={<MallManagementPage/>}/>
             </Route>
           </Route>
 

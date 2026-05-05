@@ -58,7 +58,7 @@ const CustomerNavBar: React.FC = () => {
   const navLinks = [
     { name: "Explore Malls", path: "/malls", icon: <Warehouse size={18} /> },
     { name: "My Cart", path: "/myCart", icon: <ShoppingCart size={18} /> },
-    { name: "My Orders", path: "/orders", icon: <ShoppingBag size={18} /> },
+    { name: "My Orders", path: "/my-orders", icon: <ShoppingBag size={18} /> },
   ];
 
   return (

@@ -128,6 +128,17 @@ const MyMalls = () => {
               />
             </button>
 
+            <button
+              onClick={() => navigate(`/mall/pendingRequest/${mall.id}`)} // Updated route
+              className="absolute bottom-4 left-5 flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700 transition-all active:scale-95 bg-white/90 px-4 py-2 rounded-full shadow-md z-20"
+            >
+              See Pending Requests
+              <ArrowRight
+                size={16}
+                className="group-hover:translate-x-1 transition-transform"
+              />
+            </button>
+
             {isUpdatingImage && activeMallId === mall.id && (
               <div className="absolute inset-0 bg-white/60 flex items-center justify-center rounded-[2rem] z-30">
                 <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />

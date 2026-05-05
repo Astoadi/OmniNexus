@@ -2,13 +2,14 @@ import "dotenv/config";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import * as schema from "../db/schema.js";
 
 const dbUrl = process.env.DATABASE_URL || "";
 const pool = new Pool({
   connectionString: dbUrl,
 });
 
-export const db = drizzle({ client: pool });
+export const db = drizzle({ client: pool, schema: schema });
 
 export const checkConnection = async () => {
   try {

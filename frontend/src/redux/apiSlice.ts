@@ -81,7 +81,9 @@ export const appSlice = createApi({
     "AllUserShops",
     "ProductByShop",
     "AllUserMalls",
-    "ShopAnalytics"
+    "ShopAnalytics",
+    "Orders",
+    "ManagedShops"
   ],
   endpoints: () => ({}),
 });
