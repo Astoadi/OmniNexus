@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../config/db.js";
 import { cartItems, carts, products } from "../../db/schema.js";
 import { cartItemInsertSchemaType } from "./cart.validate.js";
@@ -8,10 +8,15 @@ export const addToCartService = async (cartItem: cartItemInsertSchemaType) => {
     .insert(cartItems)
     .values(cartItem)
     .onConflictDoUpdate({
-      target: cartItems.id,
-      set: { quantity: cartItem.quantity },
+      // 1. Target the unique columns we defined in the schema
+      target: [cartItems.cartId, cartItems.productId],
+      // 2. Use a SQL expression to add the new quantity to the existing one
+      set: {
+        quantity: sql`${cartItems.quantity} + ${cartItem.quantity}`,
+      },
     })
     .returning();
+
   return res;
 };
 
@@ -26,9 +31,7 @@ export const addToCartService = async (cartItem: cartItemInsertSchemaType) => {
 // };
 
 //getting all cart products;
-export const getMyCartService = async (
-  userId:string,
-) => {
+export const getMyCartService = async (userId: string) => {
   const result = await db
     .select({
       cartItemId: cartItems.id,
@@ -39,7 +42,7 @@ export const getMyCartService = async (
         price: products.price,
         imageUrl: products.imageUrl,
         category: products.category,
-      }
+      },
     })
     .from(carts)
     .innerJoin(cartItems, eq(carts.id, cartItems.cartId))
@@ -48,7 +51,6 @@ export const getMyCartService = async (
 
   return result;
 };
-
 
 //removing products from the cart
 export const deleteCartItem = async (cartItemId: string) => {

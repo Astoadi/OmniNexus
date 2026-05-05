@@ -1,4 +1,5 @@
 import cookieParser from "cookie-parser";
+import cors from 'cors';
 import "dotenv/config";
 import express, { NextFunction, Request, Response } from "express";
 import status from "http-status";
@@ -17,6 +18,15 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+//cors middleware
+
+app.use(cors({
+    //origin: [Number(process.env.IN_PROD)===0?process.env.LOCAL_ORIGIN:process.env.PROD_ORIGIN],
+    origin:["http://localhost:5173"],
+    methods: ['GET', 'POST', 'PUT', 'DELETE','PATCH','OPTIONS'],
+    credentials: true
+}));
+
 
 //auth route
 app.use("/auth", AuthRouter);

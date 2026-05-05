@@ -14,6 +14,7 @@ import {
   deleteCartItemController,
   getMyCartController,
 } from "./cart.controller.js";
+import { ensureUserCart } from "../../middleware/ensureUserCart.js";
 
 const cartRouter = Router({ mergeParams: true });
 
@@ -30,6 +31,7 @@ cartRouter.post(
   "/addCart",
   authenticate,
   authorize(["customer"]),
+  ensureUserCart,
   validate(addCartSchema),
   tryAsyncWrapper(addCartController),
 );
@@ -39,6 +41,7 @@ cartRouter.delete(
   "/delCartItem/:cartItemId",
   authenticate,
   authorize(["customer"]),
+  ensureUserCart,
   validate(removeCartItemSchema),
   tryAsyncWrapper(deleteCartItemController),
 );
@@ -48,6 +51,7 @@ cartRouter.patch(
   "/changeQty/:cartItemId",
   authenticate,
   authorize(["customer"]),
+  ensureUserCart,
   validate(changeCartProductQtySchema),
   tryAsyncWrapper(changeCartProductQtyController),
 );

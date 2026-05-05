@@ -1,0 +1,9 @@
+{
+  "out": "./src/bones",
+
+  "animate": "shimmer",
+  "shimmerColor": "#ebebeb",
+  "color": "#ddd",
+  "darkShimmerColor": "#333333",
+  "speed": "2s"
+}

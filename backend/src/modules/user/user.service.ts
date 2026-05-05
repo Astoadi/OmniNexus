@@ -14,6 +14,20 @@ export const doesUserExists = async (
   return isRegistered[0].value > 0;
 };
 
+export const getUserProfileService = async (userId: string) => {
+  return db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: users.role,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+};
+
 export const userRoleUpdateService = async (
   newRole: userRoles,
   userId: string,

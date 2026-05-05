@@ -1,6 +1,6 @@
-import { and, count, desc, eq, ilike, lt } from "drizzle-orm";
+import { and, count, desc, eq, ilike, lt, or, sql } from "drizzle-orm";
 import { db } from "../../config/db.js";
-import { malls } from "../../db/schema.js";
+import { cartItems, malls, products, shops } from "../../db/schema.js";
 import {
   mallSchemaInsertType,
   mallSchemaSelectionType,
@@ -46,15 +46,25 @@ export const getAllUserMallsService = async (
   limit: number,
   userId: mallSchemaSelectionType["id"],
 ): Promise<Array<mallSchemaSelectionType>> => {
+  let whereClause = undefined;
+  if (cursor) {
+    // Split the cursor into the two parts we need
+    const [cursorDate, cursorId] = cursor.split("_");
+
+    whereClause = or(
+      // Case 1: The date is strictly older (standard pagination)
+      lt(malls.createdAt, new Date(cursorDate)),
+      // Case 2: The date is the same, so we use the ID as a tie-breaker
+      and(
+        eq(malls.createdAt, new Date(cursorDate)),
+        lt(malls.id, cursorId), // Use lt because we are ordering by desc
+      ),
+    );
+  }
   const res = await db
     .select()
     .from(malls)
-    .where(
-      and(
-        cursor ? lt(malls.createdAt, new Date(cursor)) : undefined,
-        eq(malls.ownerId, userId),
-      ),
-    )
+    .where(and(whereClause, eq(malls.ownerId, userId)))
     .orderBy(desc(malls.createdAt))
     .limit(limit + 1);
   return res;
@@ -64,10 +74,25 @@ export const getAllMallsService = async (
   cursor: string | undefined,
   limit: number,
 ): Promise<Array<mallSchemaSelectionType>> => {
+  let whereClause = undefined;
+  if (cursor) {
+    // Split the cursor into the two parts we need
+    const [cursorDate, cursorId] = cursor.split("_");
+
+    whereClause = or(
+      // Case 1: The date is strictly older (standard pagination)
+      lt(malls.createdAt, new Date(cursorDate)),
+      // Case 2: The date is the same, so we use the ID as a tie-breaker
+      and(
+        eq(malls.createdAt, new Date(cursorDate)),
+        lt(malls.id, cursorId), // Use lt because we are ordering by desc
+      ),
+    );
+  }
   const res = await db
     .select()
     .from(malls)
-    .where(cursor ? lt(malls.createdAt, new Date(cursor)) : undefined)
+    .where(whereClause)
     .orderBy(desc(malls.createdAt))
     .limit(limit + 1);
   return res;
@@ -96,7 +121,7 @@ export const getMallByNameService = async (
   const res = await db
     .select()
     .from(malls)
-    .where(ilike(malls.name, mallName))
+    .where(ilike(malls.name, `%${mallName}%`))
     .limit(5);
   return res;
 };
@@ -125,4 +150,52 @@ export const deleteFromCloudinary = async (publicId: string): Promise<any> => {
       resolve(result);
     });
   });
+};
+
+export const getMallByIdService = async (mallId: string) => {
+  return await db
+    .select({
+      id: malls.id,
+      name: malls.name,
+      location: malls.location,
+      about: malls.about,
+      imageUrl: malls.imageUrl,
+      createdAt: malls.createdAt,
+    })
+    .from(malls)
+    .where(eq(malls.id, mallId))
+    .limit(1);
+};
+
+export const getMallOwnerAnalytics = async (ownerId: string) => {
+  // 1. Revenue by Shop (Potential Sales)
+  const revenueStats = await db
+    .select({
+      mallName: malls.name,
+      shopName: shops.name,
+      potentialRevenue:
+        sql<number>`sum(${cartItems.quantity} * ${products.price})`.mapWith(
+          Number,
+        ),
+    })
+    .from(malls)
+    .innerJoin(shops, eq(malls.id, shops.mallId))
+    .innerJoin(products, eq(shops.id, products.shopId))
+    .innerJoin(cartItems, eq(products.id, cartItems.productId))
+    .where(eq(malls.ownerId, ownerId))
+    .groupBy(malls.id, shops.id, malls.name, shops.name);
+
+  // 2. Shop Mix (Diversity)
+  const shopMix = await db
+    .select({
+      mallName: malls.name,
+      category: shops.status, // Or any category field you have for shops
+      count: sql<number>`count(${shops.id})`.mapWith(Number),
+    })
+    .from(malls)
+    .innerJoin(shops, eq(malls.id, shops.mallId))
+    .where(eq(malls.ownerId, ownerId))
+    .groupBy(malls.name, shops.status);
+
+  return { revenueStats, shopMix };
 };

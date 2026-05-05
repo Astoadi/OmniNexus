@@ -9,8 +9,13 @@ import {
 import {
   createShopService,
   doesShopExists,
+  getMallShopsByMallIdService,
   getMallShopsByStatusService,
+  getOwnerInventoryAnalytics,
+  getOwnerPurchaseIntent,
+  getShopByIdService,
   getShopByNameService,
+  getUserShopsWithMallsService,
   shopStatusUpdateService,
   UploadShopImageService,
 } from "./shop.service.js";
@@ -81,7 +86,8 @@ export const getMallShopsByStatus = async (req: Request, res: Response) => {
   let nextCursor: string | null = null;
   if (result.length > limit) {
     result.pop();
-    nextCursor = result[result.length - 1].createdAt.toISOString();
+    const lastItem = result[result.length - 1];
+    nextCursor = `${lastItem.createdAt.toISOString()}_${lastItem.shopId}`;
   }
   return res.status(status.OK).json({
     data: result,
@@ -118,12 +124,12 @@ export const shopSearchController = async (req: Request, res: Response) => {
   if (result.length === 0) {
     return res.status(status.NOT_FOUND).json({
       message: "no shop found with this name",
-      shops: [],
+      data: [],
     });
   }
   return res.status(status.OK).json({
     message: "shops found",
-    shops: result,
+    data: result,
   });
 };
 
@@ -151,5 +157,111 @@ export const shopImageUploadController = async (
   return res.status(status.OK).json({
     message: "shop image uploaded successfully",
     imageUrl: result.secure_url,
+  });
+};
+
+export const getAllShopsOfUserController = async (
+  req: Request,
+  res: Response,
+) => {
+  const userId = req.userId;
+  if (!userId) {
+    return res.status(status.UNAUTHORIZED).json({
+      message: "unauthorized",
+    });
+  }
+  const cursor = req.query.cursor as string | undefined;
+  const limit = 10;
+  const result = await getUserShopsWithMallsService(cursor, limit, userId);
+  let nextCursor: string | null = null;
+  if (result.length > limit) {
+    result.pop();
+    const lastItem = result[result.length - 1];
+    nextCursor = `${lastItem.createdAt.toISOString()}_${lastItem.shopId}`;
+  }
+  return res.status(status.OK).json({
+    data: result,
+    nextCursor,
+  });
+};
+
+//get mall(id) shops
+export const getMallShopsByMallIdController = async (
+  req: Request,
+  res: Response,
+) => {
+  //mallId(params),userid(req),status(query params)
+  const mallId = req.params.mallId as string;
+  const cursor = req.query.cursor as string | undefined;
+  const limit = 10;
+  const result = await getMallShopsByMallIdService(cursor, limit, mallId);
+  let nextCursor: string | null = null;
+  if (result.length > limit) {
+    result.pop();
+    const lastItem = result[result.length - 1];
+    nextCursor = `${lastItem.createdAt.toISOString()}_${lastItem.shopId}`;
+  }
+  return res.status(status.OK).json({
+    data: result,
+    nextCursor,
+  });
+};
+
+export const getShopByIdController = async (req: Request, res: Response) => {
+  const shopId = req.params.shopId as string;
+  const result = await getShopByIdService(shopId);
+  if (!result) {
+    return res.status(status.NOT_FOUND).json({
+      message: "shop not found",
+    });
+  }
+  return res.status(status.OK).json({
+    message: "shop found",
+    data: result,
+  });
+};
+
+export const getOwnerDashboardAnalytics = async (
+  req: Request,
+  res: Response,
+) => {
+  // Extract from middleware (ensure your auth middleware sets req.userId)
+  const ownerId = req.userId;
+
+  if (!ownerId) {
+    return res.status(status.UNAUTHORIZED).json({
+      success: false,
+      message: "User not identified",
+    });
+  }
+
+  const result = await getOwnerInventoryAnalytics(ownerId);
+
+  return res.status(status.OK).json({
+    success: true,
+    message: "Owner analytics fetched",
+    data: result,
+  });
+};
+
+export const getPurchaseIntentAnalytics = async (
+  req: Request,
+  res: Response,
+) => {
+  const ownerId = req.userId;
+
+  if (!ownerId) {
+    return res.status(status.UNAUTHORIZED).json({
+      success: false,
+      message: "Unauthorized",
+    });
+  }
+
+  const data = await getOwnerPurchaseIntent(ownerId);
+
+  return res.status(status.OK).json({
+    success: true,
+    message: "Purchase intent analytics fetched",
+    data,
   });
 };

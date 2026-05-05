@@ -6,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -131,23 +132,33 @@ export const carts = pgTable("carts", {
 });
 
 //cart_items table
-export const cartItems = pgTable("cart_items", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  cartId: uuid("cart_id")
-    .references(() => carts.id)
-    .notNull(),
-  productId: uuid("product_id")
-    .references(() => products.id)
-    .notNull(),
-  quantity: integer("qty").notNull(),
-  createdAt: timestamp("created_at", {
-    precision: 3,
-    withTimezone: true,
-    mode: "date",
-  })
-    .defaultNow()
-    .notNull(),
-});
+export const cartItems = pgTable(
+  "cart_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    cartId: uuid("cart_id")
+      .references(() => carts.id)
+      .notNull(),
+    productId: uuid("product_id")
+      .references(() => products.id)
+      .notNull(),
+    quantity: integer("qty").notNull(),
+    createdAt: timestamp("created_at", {
+      precision: 3,
+      withTimezone: true,
+      mode: "date",
+    })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => ({
+    // CRITICAL: This index tells the DB that a cart cannot have the same product twice
+    cartProductUnique: uniqueIndex("cart_product_unique").on(
+      table.cartId,
+      table.productId,
+    ),
+  }),
+);
 
 //orders table
 export const orderStatusEnum = pgEnum("order_status", [

@@ -56,7 +56,7 @@ export const getMyCartController = async (req: Request, res: Response) => {
 
 //remove product from the cart
 export const deleteCartItemController = async (req: Request, res: Response) => {
-  const { cartItemId } = req.body as removeCartItemSchemaType["params"];
+  const { cartItemId } = req.params as removeCartItemSchemaType["params"];
   const [result] = await deleteCartItem(cartItemId);
   if (!result) {
     return res.status(status.INTERNAL_SERVER_ERROR).json({

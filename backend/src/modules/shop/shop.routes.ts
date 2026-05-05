@@ -1,33 +1,43 @@
 import { Router } from "express";
 import { authenticate } from "../../middleware/authenticate.js";
 import { authorize } from "../../middleware/authorize.js";
+import { isMallOwner } from "../../middleware/isMallOwner.js";
+import { isShopOwner } from "../../middleware/isShopOwner.js";
 import { validate } from "../../middleware/validate.js";
+import { upload } from "../../utils/multerUtil.js";
+import { tryAsyncWrapper } from "../../utils/tryCatchAsyncWrapper.js";
+import {
+  createShop,
+  getAllShopsOfUserController,
+  getMallShopsByMallIdController,
+  getMallShopsByStatus,
+  getOwnerDashboardAnalytics,
+  getPurchaseIntentAnalytics,
+  getShopByIdController,
+  shopImageUploadController,
+  shopSearchController,
+  shopStatusUpdateController,
+} from "./shop.controller.js";
 import {
   getMallShopsByStatusSchema,
   shopCreationSchema,
   shopSearchSchema,
   shopStatusUpdateSchema,
 } from "./shop.validate.js";
-import { tryAsyncWrapper } from "../../utils/tryCatchAsyncWrapper.js";
-import {
-  createShop,
-  getMallShopsByStatus,
-  shopImageUploadController,
-  shopSearchController,
-  shopStatusUpdateController,
-} from "./shop.controller.js";
-import { isMallOwner } from "../../middleware/isMallOwner.js";
-import { isShopOwner } from "../../middleware/isShopOwner.js";
-import { upload } from "../../utils/multerUtil.js";
 
 const shopRouter = Router({ mergeParams: true });
 
 //can see their all shops
-//yet to create
+shopRouter.get(
+  "/myShops",
+  authenticate,
+  authorize(["admin", "shop_owner"]),
+  tryAsyncWrapper(getAllShopsOfUserController),
+);
 
 //shop creation
 shopRouter.post(
-  "/",
+  "/createShop",
   authenticate,
   authorize(["admin", "shop_owner"]),
   validate(shopCreationSchema),
@@ -47,9 +57,23 @@ shopRouter.patch(
 
 //search shop with shop name ?name=
 shopRouter.get(
-  "/searchMall",
+  "/searchShop",
   validate(shopSearchSchema),
   tryAsyncWrapper(shopSearchController),
+);
+
+shopRouter.get(
+  "/analytics/inventory",
+  authenticate,
+  authorize(["admin", "shop_owner"]), // Adjust roles based on your auth setup
+  tryAsyncWrapper(getOwnerDashboardAnalytics),
+);
+
+shopRouter.get(
+  "/analytics/intent",
+  authenticate,
+  authorize(["admin", "shop_owner"]),
+  tryAsyncWrapper(getPurchaseIntentAnalytics),
 );
 
 //shop owner see their sent requests ,approved,pending,rejected
@@ -72,8 +96,17 @@ shopRouter.patch(
   authenticate,
   authorize(["admin", "shop_owner"]),
   isShopOwner,
-  upload.single("mallImage"),
+  upload.single("shopImage"),
   tryAsyncWrapper(shopImageUploadController),
 );
+
+//getting shops of a mall(id)
+shopRouter.get(
+  "/:mallId/shops",
+  tryAsyncWrapper(getMallShopsByMallIdController),
+);
+
+//getting a particular shop by id
+shopRouter.get("/:shopId", tryAsyncWrapper(getShopByIdController));
 
 export default shopRouter;

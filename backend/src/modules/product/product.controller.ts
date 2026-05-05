@@ -4,12 +4,15 @@ import { uploadToCloudinary } from "../../utils/multerUtil.js";
 import {
   getAllProductByShopSchemaType,
   productCreationSchemaType,
+  updateProductQuantitySchemaType,
 } from "./product.validate.js";
 import {
   addProductService,
   getAllProductByShopService,
   getAllProductsService,
   getProductByNameService,
+  getProductWithDetails,
+  updateProductQuantityService,
 } from "./product.service.js";
 
 //adding product
@@ -55,8 +58,8 @@ export const getProductByNameController = async (
   res: Response,
 ) => {
   const cursor = req.query.cursor as string | undefined;
-  const productName = req.query.productName as string;
-  const limit = 20;
+  const productName = req.query.name as string;
+  const limit = 5;
   const results = await getProductByNameService(cursor, productName, limit);
   let nextCursor: string | null = null;
   if (results.length > limit) {
@@ -76,12 +79,13 @@ export const getAllProductByShopController = async (
 ) => {
   const cursor = req.query.cursor as string | undefined;
   const { shopId } = req.params as getAllProductByShopSchemaType["params"];
-  const limit = 15;
+  const limit = 10;
   const results = await getAllProductByShopService(shopId, cursor, limit);
   let nextCursor: string | null = null;
   if (results.length > limit) {
     results.pop();
-    nextCursor = results[results.length - 1].createdAt.toISOString();
+    const lastItem = results[results.length - 1];
+    nextCursor = `${lastItem.createdAt.toISOString()}_${lastItem.id}`;
   }
   return res.status(status.OK).json({
     data: results,
@@ -91,12 +95,13 @@ export const getAllProductByShopController = async (
 
 export const getAllProductsController = async (req: Request, res: Response) => {
   const cursor = req.query.cursor as string | undefined;
-  const limit = 15;
+  const limit = 10;
   const results = await getAllProductsService(cursor, limit);
   let nextCursor: string | null = null;
   if (results.length > limit) {
     results.pop();
-    nextCursor = results[results.length - 1].createdAt.toISOString();
+    const lastItem = results[results.length - 1];
+    nextCursor = `${lastItem.createdAt.toISOString()}_${lastItem.id}`;
   }
   return res.status(status.OK).json({
     data: results,
@@ -104,6 +109,40 @@ export const getAllProductsController = async (req: Request, res: Response) => {
   });
 };
 //update quantity
+export const updateProductQuantityController = async (
+  req: Request,
+  res: Response,
+) => {
+  const { shopId, productId } =
+    req.params as updateProductQuantitySchemaType["params"];
+  const { newQty } = req.body as updateProductQuantitySchemaType["body"];
+  const result = await updateProductQuantityService(productId, shopId, newQty);
+  return res.status(status.OK).json({
+    message: "qty updated",
+    data: result,
+  });
+};
+
+export const getProductDetails = async (req: Request, res: Response) => {
+  const productId = req.params.productId as string;
+  if (!productId) {
+    return res.status(400).json({
+      success: false,
+      message: "Product ID is required",
+    });
+  }
+  const product = await getProductWithDetails(productId);
+  if (!product) {
+    return res.status(404).json({
+      success: false,
+      message: "Product not found",
+    });
+  }
+  return res.status(200).json({
+    success: true,
+    data: product,
+  });
+};
 //product name update
 //product description update
 //product price update

@@ -102,6 +102,8 @@ export const loginController = async (req: Request, res: Response) => {
   //return the access token with role attached
   return res.status(status.OK).json({
     message: "login successfull",
+    accessToken: accessToken, // Put it in the body!
+    user: { id: dbUser.id, role: dbUser.role },
   });
 };
 
@@ -148,10 +150,15 @@ export const refreshController = async (req: Request, res: Response) => {
     });
 
     //writing the headers
-    res.header("Authorization", accessToken).send({
-      id: user[0].id,
-      role: user[0].role,
+    return res.status(status.OK).json({
+      message: "success",
+      accessToken: accessToken, // Put it in the body!
+      user: { id: user[0].id, role: user[0].role },
     });
+    // res.header("Authorization", accessToken).send({
+    //   id: user[0].id,
+    //   role: user[0].role,
+    // });
   } catch (error) {
     return res.status(400).send("Invalid refresh token.");
   }
@@ -161,6 +168,24 @@ export const protectedControllerCheck = (req: Request, res: Response) => {
   res.status(status.OK).json({
     userId: req.userId,
     userRole: req.userRole,
+  });
+};
+
+
+export const logoutController = async (req: Request, res: Response) => {
+  // 1. Clear the refreshToken cookie
+  // Note: The options (httpOnly, sameSite, secure) should ideally match 
+  // the ones used when setting the cookie for maximum compatibility.
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+
+  // 2. Return a success response
+  // The client side should also be instructed to delete the accessToken from memory
+  return res.status(status.OK).json({
+    message: "Logout successful",
   });
 };
 

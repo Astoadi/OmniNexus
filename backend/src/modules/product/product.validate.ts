@@ -38,7 +38,7 @@ export const productCreationSchema = z.object({
 
 export const getProductByNameSchema = z.object({
   query: z.object({
-    productName: z.string("productName is missing").min(1),
+    name: z.string("productName is missing").min(1),
     cursor: z.string("cursor not provided").optional(),
   }),
 });
@@ -51,9 +51,24 @@ export const getAllProductByShopSchema = z.object({
 });
 
 //update quantity
+export const updateProductQuantitySchema = z.object({
+  params: z.object({
+    shopId: z.string("shop id missing").min(4),
+    productId: z.string("product id missing").min(4),
+  }),
+  body: z.object({
+    newQty: z.coerce
+      .number("please provide quantity")
+      .min(0, "qty cannot be a negative value"),
+  }),
+});
 //product name update
 //product description update
 //product price update
+
+export type updateProductQuantitySchemaType = z.infer<
+  typeof updateProductQuantitySchema
+>;
 
 export type getAllProductByShopSchemaType = z.infer<
   typeof getAllProductByShopSchema

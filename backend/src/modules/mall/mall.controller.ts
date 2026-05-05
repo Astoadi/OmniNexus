@@ -4,7 +4,9 @@ import {
   doesMallExists,
   getAllMallsService,
   getAllUserMallsService,
+  getMallByIdService,
   getMallByNameService,
+  getMallOwnerAnalytics,
   mallCreation,
   updateMallNameService,
   UploadMallImageService,
@@ -15,6 +17,25 @@ import {
   mallSearchSchemaType,
 } from "./mall.validate.js";
 import { uploadToCloudinary } from "../../utils/multerUtil.js";
+
+export const getMallByIdController = async (req: Request, res: Response) => {
+  const mallId = req.params.mallId as string;
+  if (!mallId) {
+    return res.status(status.BAD_REQUEST).json({
+      message: "mall id not provided",
+    });
+  }
+  const [result] = await getMallByIdService(mallId);
+  if (!result) {
+    return res.status(status.NO_CONTENT).json({
+      message: "not found",
+    });
+  }
+  return res.status(status.OK).json({
+    message: "mall data",
+    data: result,
+  });
+};
 
 export const createMallController = async (req: Request, res: Response) => {
   if (!req.userId) {
@@ -60,7 +81,8 @@ export const getAllUserMalls = async (req: Request, res: Response) => {
   let nextCursor: string | null = null;
   if (results.length > limit) {
     results.pop();
-    nextCursor = results[results.length - 1].createdAt.toISOString();
+    const lastItem = results[results.length - 1];
+    nextCursor = `${lastItem.createdAt.toISOString()}_${lastItem.id}`;
   }
   return res.status(status.OK).json({
     data: results,
@@ -77,7 +99,8 @@ export const getAllMallsController = async (req: Request, res: Response) => {
   let nextCursor: string | null = null;
   if (results.length > limit) {
     results.pop();
-    nextCursor = results[results.length - 1].createdAt.toISOString();
+    const lastItem = results[results.length - 1];
+    nextCursor = `${lastItem.createdAt.toISOString()}_${lastItem.id}`;
   }
   return res.status(status.OK).json({
     data: results,
@@ -112,12 +135,12 @@ export const mallSearchController = async (req: Request, res: Response) => {
   if (result.length === 0) {
     return res.status(status.NOT_FOUND).json({
       message: "no mall found with this name",
-      malls: [],
+      data: [],
     });
   }
   return res.status(status.OK).json({
     message: "malls found",
-    malls: result,
+    data: result,
   });
 };
 
@@ -145,5 +168,22 @@ export const MallImageUploadController = async (
   return res.status(status.OK).json({
     message: "mall image uploaded successfully",
     imageUrl: result.secure_url,
+  });
+};
+
+export const getMallDashboardAnalytics = async (
+  req: Request,
+  res: Response,
+) => {
+  const ownerId = req.userId; // From auth middleware
+  if (!ownerId)
+    return res.status(status.UNAUTHORIZED).json({ message: "Unauthorized" });
+
+  const data = await getMallOwnerAnalytics(ownerId);
+
+  return res.status(status.OK).json({
+    success: true,
+    message: "Mall analytics fetched",
+    data,
   });
 };

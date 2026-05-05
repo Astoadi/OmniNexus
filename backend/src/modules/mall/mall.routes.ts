@@ -8,6 +8,8 @@ import {
   createMallController,
   getAllMallsController,
   getAllUserMalls,
+  getMallByIdController,
+  getMallDashboardAnalytics,
   MallImageUploadController,
   mallSearchController,
   updateMallNameController,
@@ -20,6 +22,8 @@ import {
 import { upload } from "../../utils/multerUtil.js";
 
 const mallRouter = Router({ mergeParams: true });
+
+mallRouter.get("/m/:mallId", tryAsyncWrapper(getMallByIdController));
 
 //mall creation
 mallRouter.post(
@@ -46,6 +50,13 @@ mallRouter.get(
   "/searchMall",
   validate(mallSearchSchema),
   tryAsyncWrapper(mallSearchController),
+);
+
+mallRouter.get(
+  "/analytics/dashboard",
+  authenticate,
+  authorize(["admin", "mall_owner"]),
+  tryAsyncWrapper(getMallDashboardAnalytics),
 );
 
 //name update
